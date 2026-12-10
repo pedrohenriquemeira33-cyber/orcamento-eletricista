@@ -24,12 +24,19 @@ window.DEFAULT_CATALOG = {
     { id: 'srv-16', category: 'Chuveiros e Equipamentos', name: 'Instalação de cooktop de indução / forno elétrico (circuito dedicado)', unit: 'circuito', price: 260 },
 
     // Quadro Elétrico e Proteção
-    { id: 'srv-17', category: 'Quadro Elétrico e Proteção', name: 'Troca de disjuntor (monopolar / bipolar)', unit: 'un', price: 90 },
-    { id: 'srv-18', category: 'Quadro Elétrico e Proteção', name: 'Montagem / reforma de quadro de distribuição (até 12 disjuntores)', unit: 'serviço', price: 650 },
-    { id: 'srv-19', category: 'Quadro Elétrico e Proteção', name: 'Montagem / reforma de quadro de distribuição (acima de 12 disjuntores)', unit: 'serviço', price: 980 },
+    { id: 'srv-17', category: 'Quadro Elétrico e Proteção', name: 'Troca de disjuntor (monopolar / bipolar / tripolar)', unit: 'un', price: 90 },
+    { id: 'srv-18', category: 'Quadro Elétrico e Proteção', name: 'Montagem / reforma de QDC residencial (até 12 disjuntores)', unit: 'serviço', price: 650 },
+    { id: 'srv-19', category: 'Quadro Elétrico e Proteção', name: 'Montagem / reforma de QDC grande ou trifásico com barramento de cobre', unit: 'serviço', price: 1150 },
     { id: 'srv-20', category: 'Quadro Elétrico e Proteção', name: 'Instalação de IDR (DR) / DPS para proteção contra choques e surtos', unit: 'un', price: 160 },
-    { id: 'srv-21', category: 'Quadro Elétrico e Proteção', name: 'Identificação, balanceamento e organização de circuitos no quadro', unit: 'serviço', price: 220 },
+    { id: 'srv-21', category: 'Quadro Elétrico e Proteção', name: 'Identificação, balanceamento e organização de circuitos no quadro', unit: 'serviço', price: 240 },
     { id: 'srv-22', category: 'Quadro Elétrico e Proteção', name: 'Instalação de aterramento com haste de cobre', unit: 'serviço', price: 320 },
+
+    // Predial, Comercial e Infraestrutura
+    { id: 'srv-29', category: 'Predial e Comercial', name: 'Instalação de eletrocalha / perfilado metálico aparente', unit: 'm', price: 65 },
+    { id: 'srv-30', category: 'Predial e Comercial', name: 'Infraestrutura de eletroduto corrugado em laje / alvenaria', unit: 'ponto', price: 95 },
+    { id: 'srv-31', category: 'Predial e Comercial', name: 'Instalação de painel de LED comercial (embutir / sobrepor)', unit: 'un', price: 85 },
+    { id: 'srv-32', category: 'Predial e Comercial', name: 'Passagem de cabeamento alimentador (prumada / circuito trifásico)', unit: 'm', price: 28 },
+    { id: 'srv-33', category: 'Predial e Comercial', name: 'Manutenção elétrica predial / comercial (hora técnica)', unit: 'hora', price: 120 },
 
     // Manutenção, Padrão e Obras
     { id: 'srv-23', category: 'Manutenção e Obras', name: 'Visita técnica / diagnóstico de curto-circuito ou fuga de corrente', unit: 'visita', price: 120 },
@@ -63,7 +70,9 @@ window.DEFAULT_CATALOG = {
     { id: 'mat-15', category: 'Acabamentos e Conexões', name: 'Conector de porcelana / sindal para chuveiro', unit: 'un', price: 12 },
     { id: 'mat-16', category: 'Acabamentos e Conexões', name: 'Fita isolante 20m (alta qualidade)', unit: 'un', price: 14 },
     { id: 'mat-17', category: 'Acabamentos e Conexões', name: 'Fita isolante de autofusão', unit: 'un', price: 26 },
-    { id: 'mat-18', category: 'Acabamentos e Conexões', name: 'Eletroduto corrugado 20mm (3/4")', unit: 'm', price: 3.0 },
+    { id: 'mat-18', category: 'Acabamentos e Conexões', name: 'Eletroduto corrugado reforçado laranja 25mm (laje)', unit: 'm', price: 4.2 },
+    { id: 'mat-23', category: 'Acabamentos e Conexões', name: 'Eletrocalha metálica perfurada 100x50mm (barra 3m)', unit: 'un', price: 95 },
+    { id: 'mat-24', category: 'Acabamentos e Conexões', name: 'Barramento de cobre / pente trifásico', unit: 'un', price: 85 },
     { id: 'mat-19', category: 'Acabamentos e Conexões', name: 'Caixa de passagem 4x2 PVC', unit: 'un', price: 3.5 },
     { id: 'mat-20', category: 'Acabamentos e Conexões', name: 'Canaleta plástica com fita dupla face (2m)', unit: 'un', price: 14 },
     { id: 'mat-21', category: 'Acabamentos e Conexões', name: 'Plafon LED 18W / 24W sobrepor ou embutir', unit: 'un', price: 35 },

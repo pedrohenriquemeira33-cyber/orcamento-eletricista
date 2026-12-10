@@ -1,4 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#0F2942"/>
-  <path d="M72 18L34 70h26l-6 40 40-54H68l4-38z" fill="#F59E0B" stroke="#FCD34D" stroke-width="3" stroke-linejoin="round"/>
+  <defs>
+    <radialGradient id="bulbGlow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#22C55E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#141A23" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="cyanBolt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="55%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="silverText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo escuro circular -->
+  <rect width="128" height="128" rx="28" fill="#141A23"/>
+  <circle cx="64" cy="60" r="52" fill="url(#bulbGlow)"/>
+
+  <!-- Contorno da lâmpada dourada -->
+  <path d="M64 14C42 14 26 30 26 51c0 13.5 7 24.5 17 31.5 2.5 1.8 4 4.8 4 8v3.5h34v-3.5c0-3.2 1.5-6.2 4-8 10-7 17-18 17-31.5 0-21-16-37-38-37z" fill="none" stroke="url(#goldRing)" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Base da lâmpada -->
+  <rect x="49" y="99" width="30" height="5.5" rx="2.75" fill="#94A3B8"/>
+  <rect x="53" y="108" width="22" height="5.5" rx="2.75" fill="#64748B"/>
+
+  <!-- Iniciais CD metálicas -->
+  <text x="64" y="69" text-anchor="middle" font-family="Arial Black, Impact, Segoe UI, sans-serif" font-weight="900" font-size="38" letter-spacing="-1" fill="url(#silverText)" stroke="#0F172A" stroke-width="2.5" paint-order="stroke">CD</text>
+
+  <!-- Raio elétrico azul-ciano cruzando -->
+  <path d="M84 18L55 58h15L47 94l39-44H70l14-32z" fill="url(#cyanBolt)" stroke="#0B1220" stroke-width="2.2" stroke-linejoin="round" opacity="0.92"/>
 </svg>

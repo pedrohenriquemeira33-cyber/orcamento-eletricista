@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'orcafacil_eletrica_v1';
+  const STORAGE_KEY = 'cd_eletrica_v1';
   const STATUS_LABELS = {
     rascunho: 'Rascunho',
     enviado: 'Enviado',
@@ -81,14 +81,15 @@
 
   // ---------- Estado Global ----------
   const defaultProfile = () => ({
-    name: '',
-    subtitle: 'Instalações Elétricas Residenciais e Comerciais',
+    name: 'Cauan Damasceno — Eletricista',
+    subtitle: 'Eletricista Residencial, Predial e Comercial',
     phone: '',
     doc: '',
-    city: '',
-    cert: '',
+    city: 'Petrópolis - RJ',
+    instagram: '@cauandamascenoeletricista22',
+    cert: 'Atendimento rápido, seguro e com qualidade',
     pixKey: '',
-    pixHolder: '',
+    pixHolder: 'Cauan Damasceno',
     logoDataUrl: '',
     defaultValidity: 15,
     defaultDeadline: 'A combinar após aprovação',
@@ -253,9 +254,11 @@
   // ---------- Cabeçalho e Setup Banner ----------
   const updateChrome = () => {
     const name = state.profile.name.trim();
-    $('#topbar-company-name').textContent = name || 'OrçaFácil Elétrica';
+    $('#topbar-company-name').textContent = name || 'Cauan Damasceno';
+    const subEl = $('#topbar-subtitle');
+    if (subEl) subEl.textContent = state.profile.subtitle || 'Eletricista Residencial, Predial e Comercial';
     $('#nav-history-count').textContent = state.quotes.length;
-    $('#setup-banner').classList.toggle('hidden', Boolean(name));
+    $('#setup-banner').classList.toggle('hidden', Boolean(state.profile.phone && state.profile.pixKey));
   };
 
   // ---------- Renderização do Construtor de Orçamento ----------
@@ -655,6 +658,7 @@
     lines.push('');
     lines.push(`Qualquer dúvida estou à disposição!`);
     if (p.phone) lines.push(`📞 ${profName} — ${p.phone}`);
+    if (p.instagram) lines.push(`📸 Instagram: ${p.instagram}`);
 
     return lines.join('\n');
   };
@@ -677,15 +681,14 @@
 
     const metaBits = [];
     if (p.phone) metaBits.push(`<span><b>WhatsApp:</b> ${escapeHtml(p.phone)}</span>`);
-    if (p.doc) metaBits.push(`<span><b>CPF/CNPJ:</b> ${escapeHtml(p.doc)}</span>`);
+    if (p.instagram) metaBits.push(`<span><b>Instagram:</b> ${escapeHtml(p.instagram)}</span>`);
     if (p.city) metaBits.push(`<span><b>Região:</b> ${escapeHtml(p.city)}</span>`);
+    if (p.doc) metaBits.push(`<span><b>CPF/CNPJ:</b> ${escapeHtml(p.doc)}</span>`);
     if (p.cert) metaBits.push(`<span>${escapeHtml(p.cert)}</span>`);
 
     const logoBlock = p.logoDataUrl
       ? `<img src="${p.logoDataUrl}" alt="Logo" class="pdf-logo" />`
-      : `<div class="pdf-logo-fallback">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-        </div>`;
+      : `<img src="icon.svg" alt="Logo CD" class="pdf-logo" />`;
 
     const servicesHtml = (q.includeServices && q.services.length > 0) ? `
       <div class="pdf-section">
@@ -1096,7 +1099,7 @@
     if (state.profile.logoDataUrl) {
       box.innerHTML = `<img src="${state.profile.logoDataUrl}" alt="Logo" />`;
     } else {
-      box.innerHTML = '<span>Sem logo</span>';
+      box.innerHTML = '<img src="icon.svg" alt="Logo padrão CD" />';
     }
   };
 
@@ -1107,6 +1110,7 @@
     $('#p-phone').value = p.phone || '';
     $('#p-doc').value = p.doc || '';
     $('#p-city').value = p.city || '';
+    $('#p-instagram').value = p.instagram || '';
     $('#p-cert').value = p.cert || '';
     $('#p-pix-key').value = p.pixKey || '';
     $('#p-pix-holder').value = p.pixHolder || '';
@@ -1123,6 +1127,7 @@
     state.profile.phone = $('#p-phone').value.trim();
     state.profile.doc = $('#p-doc').value.trim();
     state.profile.city = $('#p-city').value.trim();
+    state.profile.instagram = $('#p-instagram').value.trim();
     state.profile.cert = $('#p-cert').value.trim();
     state.profile.pixKey = $('#p-pix-key').value.trim();
     state.profile.pixHolder = $('#p-pix-holder').value.trim();
@@ -1215,38 +1220,38 @@
   // ---------- Exemplo Pronto para Demonstração ----------
   const fillDemoQuote = () => {
     currentQuote = createBlankQuote();
-    currentQuote.title = 'Troca de quadro de distribuição e pontos extras na cozinha';
+    currentQuote.title = 'Montagem de QDC com proteção DR/DPS e pontos dedicados';
     currentQuote.client = {
       id: '',
       name: 'Roberto Almeida',
-      phone: '(11) 98765-4321',
-      address: 'Rua das Acácias, 245 - Jardim América',
-      notes: 'Casa térrea, acesso fácil ao quadro na lavanderia'
+      phone: '(24) 98845-1234',
+      address: 'Rua Teresa, 412 - Alto da Serra, Petrópolis - RJ',
+      notes: 'Imóvel comercial / acesso livre ao quadro geral'
     };
     currentQuote.includeServices = true;
     currentQuote.services = [
-      { id: uid('row'), name: 'Montagem / reforma de quadro de distribuição (até 12 disjuntores)', unit: 'serviço', qty: 1, price: 650 },
+      { id: uid('row'), name: 'Montagem / reforma de QDC grande ou trifásico com barramento de cobre', unit: 'serviço', qty: 1, price: 1150 },
       { id: uid('row'), name: 'Instalação de IDR (DR) / DPS para proteção contra choques e surtos', unit: 'un', qty: 1, price: 160 },
-      { id: uid('row'), name: 'Instalação de tomada 220V dedicada (forno/micro-ondas)', unit: 'ponto', qty: 2, price: 180 },
-      { id: uid('row'), name: 'Instalação de luminária / plafon de LED', unit: 'un', qty: 3, price: 75 }
+      { id: uid('row'), name: 'Instalação de eletrocalha / perfilado metálico aparente', unit: 'm', qty: 6, price: 65 },
+      { id: uid('row'), name: 'Instalação de painel de LED comercial (embutir / sobrepor)', unit: 'un', qty: 4, price: 85 }
     ];
     currentQuote.materialsMode = 'priced';
     currentQuote.materials = [
       { id: uid('row'), name: 'Quadro de distribuição embutir (12/16 disjuntores)', unit: 'un', qty: 1, price: 110 },
       { id: uid('row'), name: 'Interruptor Diferencial Residual (DR) 40A 30mA', unit: 'un', qty: 1, price: 135 },
-      { id: uid('row'), name: 'Disjuntor DIN monopolar (16A / 20A)', unit: 'un', qty: 6, price: 18 },
-      { id: uid('row'), name: 'Cabo flexível 2,5mm² (tomadas)', unit: 'm', qty: 35, price: 3.4 },
-      { id: uid('row'), name: 'Conjunto tomada 20A com placa 4x2', unit: 'un', qty: 2, price: 22 }
+      { id: uid('row'), name: 'Barramento de cobre / pente trifásico', unit: 'un', qty: 1, price: 85 },
+      { id: uid('row'), name: 'Eletrocalha metálica perfurada 100x50mm (barra 3m)', unit: 'un', qty: 2, price: 95 },
+      { id: uid('row'), name: 'Cabo flexível 2,5mm² (tomadas)', unit: 'm', qty: 40, price: 3.4 }
     ];
     currentQuote.discountType = 'value';
-    currentQuote.discountValue = 50;
+    currentQuote.discountValue = 60;
     currentQuote.paymentTerms = '50% de entrada na aprovação e 50% na conclusão';
     currentQuote.entryPercent = 50;
     currentQuote.deadline = '1 a 2 dias úteis';
     currentQuote.warranty = '90 dias sobre a mão de obra executada';
-    currentQuote.notes = 'Serviço executado seguindo boas práticas e orientações da norma ABNT NBR 5410.\nNão estão inclusos serviços de alvenaria ou pintura após a passagem de conduítes.';
+    currentQuote.notes = 'Serviço executado seguindo boas práticas e orientações da norma ABNT NBR 5410.\nAtendimento rápido, seguro e com qualidade.\nNão estão inclusos serviços de alvenaria ou pintura após a passagem de conduítes.';
     populateBuilderForm();
-    showToast('Orçamento de exemplo preenchido! Clique em PDF ou WhatsApp para testar.');
+    showToast('Orçamento de exemplo preenchido! Clique em PDF ou WhatsApp para ver a prévia.');
   };
 
   // ---------- Event Listeners ----------

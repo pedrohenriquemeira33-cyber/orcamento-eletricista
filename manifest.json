@@ -1,11 +1,11 @@
 {
-  "name": "OrçaFácil Elétrica - Gerador de Orçamentos",
-  "short_name": "OrçaFácil",
-  "description": "Gerador prático de orçamentos para eletricistas com PDF e envio rápido para WhatsApp.",
+  "name": "Cauan Damasceno — Orçamentos Elétricos",
+  "short_name": "CD Elétrica",
+  "description": "Sistema exclusivo de orçamentos para Cauan Damasceno — Eletricista Residencial, Predial e Comercial em Petrópolis - RJ.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#0f2942",
+  "background_color": "#f3f5f8",
+  "theme_color": "#141a23",
   "icons": [
     {
       "src": "icon.svg",

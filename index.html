@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F2942" />
+  <title>OrçaFácil Elétrica — Gerador de Orçamentos</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- APP SHELL (oculto na impressão) -->
+  <div id="app-shell" class="no-print">
+    <!-- Cabeçalho superior -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brand-home" title="OrçaFácil Elétrica">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong id="topbar-company-name">OrçaFácil Elétrica</strong>
+            <span>Orçamentos Profissionais</span>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <button class="nav-btn active" data-tab="builder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Orçamento</span>
+          </button>
+          <button class="nav-btn" data-tab="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Histórico</span>
+            <span class="nav-badge" id="nav-history-count">0</span>
+          </button>
+          <button class="nav-btn" data-tab="clients">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Clientes</span>
+          </button>
+          <button class="nav-btn" data-tab="catalog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Catálogo</span>
+          </button>
+          <button class="nav-btn" data-tab="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Meus Dados</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="btn btn-amber btn-sm" id="btn-new-quote-top" title="Começar um novo orçamento em branco">
+            + Novo Orçamento
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner de configuração inicial (exibido se o eletricista ainda não preencheu os dados) -->
+    <div id="setup-banner" class="setup-banner hidden">
+      <div class="container setup-banner-inner">
+        <div class="setup-banner-text">
+          <strong>Primeiro acesso?</strong> Preencha seu nome, WhatsApp e chave Pix em <b>Meus Dados</b> para sair tudo pronto nos seus orçamentos.
+        </div>
+        <button class="btn btn-sm btn-primary" id="btn-go-profile">Configurar agora</button>
+      </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="container main-content">
+
+      <!-- ========================================================= -->
+      <!-- ABA 1: MONTAR ORÇAMENTO                                   -->
+      <!-- ========================================================= -->
+      <section id="tab-builder" class="tab-panel active">
+        <div class="builder-layout">
+          <div class="builder-main">
+
+            <!-- Barra de edição atual -->
+            <div class="card card-compact editing-bar">
+              <div class="editing-bar-left">
+                <span class="pill pill-info" id="editing-mode-label">Novo Orçamento</span>
+                <span class="muted text-sm" id="autosave-hint">Salve no histórico quando terminar</span>
+              </div>
+              <div class="editing-bar-right">
+                <button class="btn btn-ghost btn-sm" id="btn-load-demo" title="Preencher um exemplo pronto para testar">Preencher Exemplo</button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear-quote" title="Limpar orçamento atual">Limpar</button>
+              </div>
+            </div>
+
+            <!-- 1. Dados do Orçamento -->
+            <div class="card">
+              <div class="card-header">
+                <h2>1. Identificação do Orçamento</h2>
+                <select id="q-status" class="status-select" aria-label="Status do orçamento">
+                  <option value="rascunho">Rascunho</option>
+                  <option value="enviado">Enviado</option>
+                  <option value="aprovado">Aprovado</option>
+                  <option value="concluido">Concluído</option>
+                  <option value="recusado">Recusado</option>
+                </select>
+              </div>
+              <div class="form-grid cols-4">
+                <div class="field">
+                  <label for="q-number">Número</label>
+                  <input type="text" id="q-number" placeholder="ORC-2026-001" />
+                </div>
+                <div class="field">
+                  <label for="q-date">Data</label>
+                  <input type="date" id="q-date" />
+                </div>
+                <div class="field">
+                  <label for="q-validity-days">Validade (dias)</label>
+                  <input type="number" id="q-validity-days" min="1" max="365" value="15" />
+                </div>
+                <div class="field">
+                  <label for="q-valid-until">Válido até</label>
+                  <input type="text" id="q-valid-until" readonly class="readonly-input" />
+                </div>
+              </div>
+              <div class="field mt-12">
+                <label for="q-title">Resumo / Título do Serviço (opcional)</label>
+                <input type="text" id="q-title" placeholder="Ex: Reforma do quadro elétrico e instalação de 4 tomadas na cozinha" />
+              </div>
+            </div>
+
+            <!-- 2. Dados do Cliente -->
+            <div class="card">
+              <div class="card-header">
+                <h2>2. Dados do Cliente</h2>
+                <div class="header-tools">
+                  <select id="q-client-picker" class="client-picker" aria-label="Selecionar cliente cadastrado">
+                    <option value="">Selecionar cliente salvo...</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid cols-2">
+                <div class="field">
+                  <label for="c-name">Nome do Cliente *</label>
+                  <input type="text" id="c-name" placeholder="Ex: João Pereira" />
+                </div>
+                <div class="field">
+                  <label for="c-phone">WhatsApp / Telefone</label>
+                  <input type="tel" id="c-phone" placeholder="(11) 99999-9999" />
+                </div>
+              </div>
+              <div class="form-grid cols-2 mt-12">
+                <div class="field">
+                  <label for="c-address">Endereço / Local da Obra</label>
+                  <input type="text" id="c-address" placeholder="Rua, número, bairro, complemento" />
+                </div>
+                <div class="field">
+                  <label for="c-notes">Referência / Observação do Cliente</label>
+                  <input type="text" id="c-notes" placeholder="Ex: Casa 2, portão azul / Apto 402" />
+                </div>
+              </div>
+              <label class="checkbox-row mt-12">
+                <input type="checkbox" id="c-save-client" checked />
+                <span>Salvar ou atualizar este cliente automaticamente no meu cadastro</span>
+              </label>
+            </div>
+
+            <!-- 3. Mão de Obra / Serviços -->
+            <div class="card">
+              <div class="card-header">
+                <div class="title-with-toggle">
+                  <h2>3. Mão de Obra / Serviços</h2>
+                  <label class="switch" title="Ativar ou desativar mão de obra">
+                    <input type="checkbox" id="toggle-services" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="header-tools" id="services-actions-bar">
+                  <button class="btn btn-amber btn-sm" id="btn-open-service-catalog">
+                    + Catálogo Rápido
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="btn-add-service-row">
+                    + Item Livre
+                  </button>
+                </div>
+              </div>
+
+              <div id="services-section-body">
+                <div id="services-list" class="items-list"></div>
+                <div class="section-footer">
+                  <span class="muted text-sm" id="services-count-label">0 serviços</span>
+                  <div class="section-subtotal">
+                    Subtotal Mão de Obra: <strong id="services-subtotal">R$ 0,00</strong>
+                  </div>
+                </div>
+              </div>
+              <div id="services-disabled-note" class="empty-inline hidden">
+                Mão de obra ocultada neste orçamento.
+              </div>
+            </div>
+
+            <!-- 4. Materiais (Separados) -->
+            <div class="card">
+              <div class="card-header card-header-wrap">
+                <h2>4. Materiais Elétricos</h2>
+                <div class="segmented" role="radiogroup" aria-label="Modo de materiais">
+                  <button type="button" class="seg-btn active" data-mat-mode="priced">Com preços</button>
+                  <button type="button" class="seg-btn" data-mat-mode="list_only">Só lista (cliente compra)</button>
+                  <button type="button" class="seg-btn" data-mat-mode="none">Não incluir</button>
+                </div>
+              </div>
+
+              <div id="materials-section-body">
+                <div class="materials-toolbar">
+                  <span class="muted text-sm" id="materials-mode-desc">
+                    Os valores dos materiais serão mostrados separados e somados no total.
+                  </span>
+                  <div class="header-tools">
+                    <button class="btn btn-amber btn-sm" id="btn-open-material-catalog">
+                      + Catálogo Materiais
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btn-add-material-row">
+                      + Item Livre
+                    </button>
+                  </div>
+                </div>
+
+                <div id="materials-list" class="items-list"></div>
+                <div class="section-footer">
+                  <span class="muted text-sm" id="materials-count-label">0 materiais</span>
+                  <div class="section-subtotal" id="materials-subtotal-wrap">
+                    Subtotal Materiais: <strong id="materials-subtotal">R$ 0,00</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div id="materials-disabled-note" class="empty-inline hidden">
+                Materiais não inclusos — constará no orçamento que os materiais são por conta do cliente.
+              </div>
+            </div>
+
+            <!-- 5. Condições, Prazo, Garantia e Observações -->
+            <div class="card">
+              <div class="card-header">
+                <h2>5. Pagamento, Prazo, Garantia e Observações</h2>
+              </div>
+
+              <div class="form-grid cols-3">
+                <div class="field">
+                  <label for="q-discount-type">Desconto</label>
+                  <div class="input-group">
+                    <select id="q-discount-type" aria-label="Tipo de desconto">
+                      <option value="value">R$</option>
+                      <option value="percent">%</option>
+                    </select>
+                    <input type="number" id="q-discount-value" min="0" step="0.01" value="0" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="q-deadline">Prazo de Execução</label>
+                  <input type="text" id="q-deadline" placeholder="Ex: 1 dia útil / Mesmo dia" />
+                </div>
+                <div class="field">
+                  <label for="q-warranty">Garantia do Serviço</label>
+                  <input type="text" id="q-warranty" placeholder="Ex: 90 dias sobre a mão de obra" />
+                </div>
+              </div>
+
+              <div class="field mt-16">
+                <label>Formas de Pagamento Aceitas</label>
+                <div class="chip-group" id="payment-methods-group">
+                  <label class="chip-check"><input type="checkbox" value="Pix" checked /><span>Pix</span></label>
+                  <label class="chip-check"><input type="checkbox" value="Dinheiro" checked /><span>Dinheiro</span></label>
+                  <label class="chip-check"><input type="checkbox" value="Cartão de Crédito" checked /><span>Cartão de Crédito</span></label>
+                  <label class="chip-check"><input type="checkbox" value="Cartão de Débito" /><span>Cartão de Débito</span></label>
+                  <label class="chip-check"><input type="checkbox" value="Transferência" /><span>Transferência</span></label>
+                </div>
+              </div>
+
+              <div class="form-grid cols-2 mt-12">
+                <div class="field">
+                  <label for="q-payment-terms">Condição de Pagamento</label>
+                  <input type="text" id="q-payment-terms" list="payment-terms-suggestions" placeholder="Ex: 50% no início e 50% na entrega" />
+                  <datalist id="payment-terms-suggestions">
+                    <option value="À vista no término do serviço (Pix ou Dinheiro)"></option>
+                    <option value="50% de entrada na aprovação e 50% na conclusão"></option>
+                    <option value="40% de entrada e 60% na entrega do serviço"></option>
+                    <option value="Até 3x no cartão de crédito"></option>
+                    <option value="Pagamento integral via Pix na aprovação"></option>
+                  </datalist>
+                </div>
+                <div class="field">
+                  <label for="q-entry-percent">Calcular sinal / entrada automática (%)</label>
+                  <div class="input-group">
+                    <input type="number" id="q-entry-percent" min="0" max="100" step="5" value="0" placeholder="0" />
+                    <span class="input-suffix" id="entry-preview-text">Sem sinal</span>
+                  </div>
+                </div>
+              </div>
+
+              <label class="checkbox-row mt-12">
+                <input type="checkbox" id="q-show-pix" checked />
+                <span>Incluir minha chave Pix no PDF e na mensagem do WhatsApp</span>
+              </label>
+
+              <div class="field mt-16">
+                <label for="q-notes">Observações e Termos</label>
+                <textarea id="q-notes" rows="3" placeholder="Detalhes importantes sobre o serviço, acesso, materiais..."></textarea>
+                <div class="quick-notes-wrap">
+                  <span class="muted text-xs">Adicionar frase pronta:</span>
+                  <div id="quick-notes-chips" class="quick-notes-chips"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COLUNA LATERAL DE RESUMO (Desktop) -->
+          <aside class="builder-sidebar">
+            <div class="card summary-card sticky-card">
+              <div class="summary-header">
+                <h3>Resumo do Orçamento</h3>
+                <span class="pill" id="summary-status-pill">Rascunho</span>
+              </div>
+
+              <div class="summary-lines">
+                <div class="summary-row" id="sum-row-services">
+                  <span>Mão de Obra</span>
+                  <strong id="sum-services">R$ 0,00</strong>
+                </div>
+                <div class="summary-row" id="sum-row-materials">
+                  <span>Materiais</span>
+                  <strong id="sum-materials">R$ 0,00</strong>
+                </div>
+                <div class="summary-row text-success hidden" id="sum-row-discount">
+                  <span>Desconto</span>
+                  <strong id="sum-discount">- R$ 0,00</strong>
+                </div>
+              </div>
+
+              <div class="summary-total">
+                <span>Total Geral</span>
+                <strong id="sum-total">R$ 0,00</strong>
+              </div>
+
+              <div id="sum-entry-box" class="summary-entry hidden">
+                <div><span>Entrada (<span id="sum-entry-pct">50</span>%):</span> <strong id="sum-entry-val">R$ 0,00</strong></div>
+                <div><span>Restante na entrega:</span> <strong id="sum-rest-val">R$ 0,00</strong></div>
+              </div>
+
+              <div class="summary-actions">
+                <button class="btn btn-whatsapp btn-lg btn-block" id="btn-whatsapp">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.24.69-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4.01.57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.5.22.57.35.08.12.08.72-.17 1.41z"/></svg>
+                  Enviar no WhatsApp
+                </button>
+                <button class="btn btn-primary btn-lg btn-block" id="btn-preview-pdf">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+                  Visualizar / Gerar PDF
+                </button>
+                <button class="btn btn-outline btn-block" id="btn-save-quote">
+                  Salvar no Histórico
+                </button>
+              </div>
+
+              <p class="summary-tip">
+                Dica: clique em <b>Visualizar / Gerar PDF</b> para salvar o arquivo A4 no celular ou PC e anexar no WhatsApp.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Barra de ações flutuante no mobile -->
+        <div class="mobile-action-bar">
+          <div class="mobile-total-info">
+            <span>Total</span>
+            <strong id="mobile-sum-total">R$ 0,00</strong>
+          </div>
+          <div class="mobile-action-btns">
+            <button class="btn btn-outline btn-sm" id="btn-save-quote-mob">Salvar</button>
+            <button class="btn btn-primary btn-sm" id="btn-pdf-mob">PDF</button>
+            <button class="btn btn-whatsapp btn-sm" id="btn-wa-mob">WhatsApp</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 2: HISTÓRICO DE ORÇAMENTOS                            -->
+      <!-- ========================================================= -->
+      <section id="tab-history" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Histórico de Orçamentos</h1>
+            <p class="muted">Acompanhe orçamentos enviados, aprove, duplique ou reenvie em segundos.</p>
+          </div>
+          <button class="btn btn-amber" id="btn-new-quote-hist">+ Novo Orçamento</button>
+        </div>
+
+        <div class="stats-grid" id="history-stats">
+          <div class="stat-card">
+            <span class="stat-label">Total de Orçamentos</span>
+            <strong class="stat-value" id="stat-total-count">0</strong>
+          </div>
+          <div class="stat-card stat-approved">
+            <span class="stat-label">Aprovados / Concluídos</span>
+            <strong class="stat-value" id="stat-approved-val">R$ 0,00</strong>
+            <span class="stat-sub" id="stat-approved-count">0 orçamentos</span>
+          </div>
+          <div class="stat-card stat-open">
+            <span class="stat-label">Aguardando / Enviados</span>
+            <strong class="stat-value" id="stat-open-val">R$ 0,00</strong>
+            <span class="stat-sub" id="stat-open-count">0 orçamentos</span>
+          </div>
+        </div>
+
+        <div class="card filter-bar">
+          <input type="search" id="history-search" placeholder="Buscar por cliente, número ou descrição..." />
+          <select id="history-status-filter" aria-label="Filtrar por status">
+            <option value="all">Todos os status</option>
+            <option value="rascunho">Rascunho</option>
+            <option value="enviado">Enviado</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="concluido">Concluído</option>
+            <option value="recusado">Recusado</option>
+          </select>
+        </div>
+
+        <div id="history-list" class="cards-stack"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 3: CLIENTES                                           -->
+      <!-- ========================================================= -->
+      <section id="tab-clients" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Meus Clientes</h1>
+            <p class="muted">Cadastro rápido para puxar os dados e gerar novos orçamentos com 1 clique.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-client">+ Novo Cliente</button>
+        </div>
+
+        <div class="card filter-bar">
+          <input type="search" id="clients-search" placeholder="Buscar cliente por nome, telefone ou endereço..." />
+        </div>
+
+        <div id="clients-list" class="clients-grid"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 4: CATÁLOGO DE SERVIÇOS E MATERIAIS                   -->
+      <!-- ========================================================= -->
+      <section id="tab-catalog" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Catálogo de Preços</h1>
+            <p class="muted">Personalize sua tabela de mão de obra e materiais para agilizar cada orçamento.</p>
+          </div>
+          <div class="header-tools">
+            <button class="btn btn-outline btn-sm" id="btn-reset-catalog">Restaurar Padrão</button>
+            <button class="btn btn-amber" id="btn-add-catalog-item">+ Novo Item</button>
+          </div>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="segmented" id="catalog-type-tabs">
+            <button type="button" class="seg-btn active" data-cat-type="services">Serviços (Mão de Obra)</button>
+            <button type="button" class="seg-btn" data-cat-type="materials">Materiais</button>
+          </div>
+          <input type="search" id="catalog-manage-search" placeholder="Buscar item no catálogo..." />
+        </div>
+
+        <div id="catalog-manage-list" class="cards-stack"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 5: MEUS DADOS (PERFIL & BACKUP)                       -->
+      <!-- ========================================================= -->
+      <section id="tab-profile" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Meus Dados Profissionais</h1>
+            <p class="muted">Essas informações aparecem no cabeçalho do PDF e nas mensagens do WhatsApp.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-save-profile">Salvar Dados</button>
+        </div>
+
+        <div class="profile-grid">
+          <div class="card">
+            <h2 class="mb-16">Identidade Profissional</h2>
+            <div class="logo-upload-row">
+              <div class="logo-preview" id="profile-logo-preview">
+                <span>Sem logo</span>
+              </div>
+              <div class="logo-controls">
+                <label class="btn btn-outline btn-sm" for="p-logo-input">Escolher Logo / Foto</label>
+                <input type="file" id="p-logo-input" accept="image/*" class="hidden" />
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-logo">Remover</button>
+                <p class="muted text-xs">Opcional. Imagem PNG ou JPG aparece no topo do PDF.</p>
+              </div>
+            </div>
+
+            <div class="form-grid cols-2 mt-16">
+              <div class="field">
+                <label for="p-name">Nome Profissional ou Empresa *</label>
+                <input type="text" id="p-name" placeholder="Ex: Carlos Silva — Eletricista" />
+              </div>
+              <div class="field">
+                <label for="p-subtitle">Especialidade / Slogan</label>
+                <input type="text" id="p-subtitle" placeholder="Ex: Instalações Residenciais e Comerciais" />
+              </div>
+              <div class="field">
+                <label for="p-phone">WhatsApp / Telefone *</label>
+                <input type="tel" id="p-phone" placeholder="(11) 98888-7777" />
+              </div>
+              <div class="field">
+                <label for="p-doc">CPF ou CNPJ (opcional)</label>
+                <input type="text" id="p-doc" placeholder="000.000.000-00 ou 00.000.000/0001-00" />
+              </div>
+              <div class="field">
+                <label for="p-city">Cidade / Região de Atendimento</label>
+                <input type="text" id="p-city" placeholder="Ex: Campinas - SP" />
+              </div>
+              <div class="field">
+                <label for="p-cert">Registro / Qualificação (opcional)</label>
+                <input type="text" id="p-cert" placeholder="Ex: Eletricista Técnico • NR-10" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="mb-16">Pix e Padrões dos Orçamentos</h2>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="p-pix-key">Chave Pix</label>
+                <input type="text" id="p-pix-key" placeholder="Telefone, CPF, CNPJ, E-mail ou Chave aleatória" />
+              </div>
+              <div class="field">
+                <label for="p-pix-holder">Titular / Banco (opcional)</label>
+                <input type="text" id="p-pix-holder" placeholder="Ex: Carlos Eduardo Silva • Nubank" />
+              </div>
+              <div class="field">
+                <label for="p-default-validity">Validade padrão (dias)</label>
+                <input type="number" id="p-default-validity" min="1" max="365" value="15" />
+              </div>
+              <div class="field">
+                <label for="p-default-deadline">Prazo padrão de execução</label>
+                <input type="text" id="p-default-deadline" placeholder="Ex: A combinar após aprovação" />
+              </div>
+            </div>
+            <div class="field mt-12">
+              <label for="p-default-warranty">Garantia padrão</label>
+              <input type="text" id="p-default-warranty" placeholder="Ex: 90 dias sobre a mão de obra executada" />
+            </div>
+            <div class="field mt-12">
+              <label for="p-default-notes">Observações padrão (preenchidas em todo novo orçamento)</label>
+              <textarea id="p-default-notes" rows="3" placeholder="Ex: Serviço executado conforme boas práticas da norma ABNT NBR 5410."></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="mb-12">Backup e Segurança dos Dados</h2>
+            <p class="muted text-sm mb-16">
+              Seus orçamentos, clientes, catálogo e perfil ficam salvos diretamente neste navegador (funciona até sem internet). Faça um backup periódico para transferir para outro celular ou computador.
+            </p>
+            <div class="header-tools">
+              <button class="btn btn-outline" id="btn-export-backup">Exportar Backup (.json)</button>
+              <label class="btn btn-outline" for="input-import-backup">Importar Backup (.json)</label>
+              <input type="file" id="input-import-backup" accept="application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navegação inferior Mobile -->
+    <nav class="mobile-nav" aria-label="Navegação mobile">
+      <button class="mob-nav-btn active" data-tab="builder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Orçamento</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Histórico</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="clients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Clientes</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Catálogo</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: CATÁLOGO RÁPIDO (SELEÇÃO DE ITENS)               -->
+  <!-- ========================================================= -->
+  <div id="modal-catalog-picker" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modal-catalog-picker"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="picker-modal-title">Adicionar do Catálogo</h3>
+          <p class="muted text-xs">Toque nos itens para adicionar ao orçamento (você pode ajustar o preço depois).</p>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-catalog-picker" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-toolbar">
+        <input type="search" id="picker-search" placeholder="Buscar por nome (ex: chuveiro, tomada, disjuntor, cabo)..." />
+        <div id="picker-categories" class="chip-scroll"></div>
+      </div>
+      <div class="modal-body" id="picker-items-list"></div>
+      <div class="modal-footer">
+        <span class="muted text-sm" id="picker-added-feedback">Clique nos itens para adicionar</span>
+        <button class="btn btn-primary" data-close-modal="modal-catalog-picker">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ENVIAR / COPIAR WHATSAPP                         -->
+  <!-- ========================================================= -->
+  <div id="modal-whatsapp" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modal-whatsapp"></div>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h3>Enviar Orçamento no WhatsApp</h3>
+          <p class="muted text-xs">Revise ou personalize o texto antes de enviar ao cliente.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-whatsapp" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="wa-style-toggle">
+          <div class="segmented" id="wa-format-tabs">
+            <button type="button" class="seg-btn active" data-wa-style="full">Detalhado</button>
+            <button type="button" class="seg-btn" data-wa-style="short">Resumido (para mandar junto com o PDF)</button>
+          </div>
+        </div>
+        <div class="field mt-12">
+          <label for="wa-phone-override">WhatsApp do Cliente (com DDD)</label>
+          <input type="tel" id="wa-phone-override" placeholder="(11) 99999-9999 (vazio = escolher no WhatsApp)" />
+        </div>
+        <div class="field mt-12">
+          <label for="wa-preview-text">Mensagem pronta</label>
+          <textarea id="wa-preview-text" rows="13" class="wa-textarea"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btn-copy-wa">Copiar Texto</button>
+        <button class="btn btn-whatsapp" id="btn-open-wa">Abrir no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: PRÉVIA DO PDF / DOCUMENTO A4                     -->
+  <!-- ========================================================= -->
+  <div id="modal-pdf-preview" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modal-pdf-preview"></div>
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div>
+          <h3>Prévia do Orçamento (PDF)</h3>
+          <p class="muted text-xs">Na janela de impressão, escolha <b>Salvar como PDF</b> para enviar o arquivo ao cliente.</p>
+        </div>
+        <div class="header-tools">
+          <button class="btn btn-primary" id="btn-print-pdf">Salvar PDF / Imprimir</button>
+          <button class="icon-btn" data-close-modal="modal-pdf-preview" aria-label="Fechar">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body pdf-preview-stage">
+        <div id="pdf-preview-container" class="pdf-sheet-wrapper"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: CADASTRO / EDIÇÃO DE CLIENTE                     -->
+  <!-- ========================================================= -->
+  <div id="modal-client-form" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modal-client-form"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="client-modal-title">Novo Cliente</h3>
+        <button class="icon-btn" data-close-modal="modal-client-form" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cm-id" />
+        <div class="field">
+          <label for="cm-name">Nome *</label>
+          <input type="text" id="cm-name" placeholder="Nome completo" />
+        </div>
+        <div class="field mt-12">
+          <label for="cm-phone">WhatsApp / Telefone</label>
+          <input type="tel" id="cm-phone" placeholder="(11) 99999-9999" />
+        </div>
+        <div class="field mt-12">
+          <label for="cm-address">Endereço</label>
+          <input type="text" id="cm-address" placeholder="Rua, número, bairro" />
+        </div>
+        <div class="field mt-12">
+          <label for="cm-notes">Observações</label>
+          <input type="text" id="cm-notes" placeholder="Referência, condomínio, etc." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-client-form">Cancelar</button>
+        <button class="btn btn-primary" id="btn-save-client-modal">Salvar Cliente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: CADASTRO / EDIÇÃO DE ITEM DO CATÁLOGO            -->
+  <!-- ========================================================= -->
+  <div id="modal-catalog-form" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modal-catalog-form"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="cat-modal-title">Novo Item no Catálogo</h3>
+        <button class="icon-btn" data-close-modal="modal-catalog-form" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="catm-id" />
+        <input type="hidden" id="catm-type" />
+        <div class="field">
+          <label for="catm-category">Categoria</label>
+          <input type="text" id="catm-category" list="catm-category-list" placeholder="Ex: Iluminação, Tomadas, Cabos..." />
+          <datalist id="catm-category-list"></datalist>
+        </div>
+        <div class="field mt-12">
+          <label for="catm-name">Descrição *</label>
+          <input type="text" id="catm-name" placeholder="Ex: Instalação de ventilador de teto" />
+        </div>
+        <div class="form-grid cols-2 mt-12">
+          <div class="field">
+            <label for="catm-unit">Unidade</label>
+            <input type="text" id="catm-unit" placeholder="un, ponto, m, serviço..." value="un" />
+          </div>
+          <div class="field">
+            <label for="catm-price">Preço Base (R$)</label>
+            <input type="number" id="catm-price" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-catalog-form">Cancelar</button>
+        <button class="btn btn-primary" id="btn-save-catalog-modal">Salvar Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificações -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- ÁREA EXCLUSIVA DE IMPRESSÃO / PDF -->
+  <div id="print-area" class="print-only"></div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
